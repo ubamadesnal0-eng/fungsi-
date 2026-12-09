@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Transformasi & Translasi Fungsi</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Tipografi utama dan latar belakang bertema petualangan koordinat */
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 50%, #fefce8 100%);
+      min-height: 100vh;
+    }
+
+    .font-mono-math {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Kustomisasi slider rentang nilai a dan b */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2563eb;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].slider-b::-webkit-slider-thumb {
+      background: #059669;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.4);
+    }
+
+    /* Animasi mengambang lembut untuk ikon navigasi */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    .tab-btn-active {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .card-adventure {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+    }
+
+    canvas {
+      touch-action: none;
+      display: block;
+    }
+
+    /* Gaya khusus saat mencetak sertifikat */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-card, #certificate-card * {
+        visibility: visible;
+      }
+      #certificate-card {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: 2px solid #f59e0b !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- ==================== HEADER NAVIGASI & POIN XP ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md animate-float">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+          </svg>
+        </div>
+        <div>
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
+            Gim Edukasi Matematika • Kelas XI
+          </span>
+          <h1 class="text-base sm:text-xl font-extrabold text-slate-900 leading-tight">
+            Petualangan Transformasi & Translasi Fungsi
+          </h1>
+        </div>
+      </div>
+
+      <!-- Indikator Poin XP Petualang -->
+      <div class="flex items-center gap-3 bg-slate-100 px-3.5 py-2 rounded-2xl border border-slate-200">
+        <div class="text-right">
+          <div class="text-[11px] font-semibold text-slate-500">Poin Petualang</div>
+          <div class="text-sm font-extrabold text-amber-600" id="xp-display">0 / 100 XP</div>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-lg">
+          ★
+        </div>
+      </div>
+    </div>
+
+    <!-- Bar 4 Tab Utama -->
+    <div class="max-w-6xl mx-auto px-4 pb-3 pt-1 overflow-x-auto">
+      <nav class="flex items-center gap-2 min-w-max" aria-label="Tahapan Petualangan">
+        <button onclick="switchTab(0)" id="tab-btn-0" class="tab-btn-active flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+          <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs">1</span>
+          <span>Tujuan & Peta Misi</span>
+        </button>
+        <button onclick="switchTab(1)" id="tab-btn-1" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+          <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs">2</span>
+          <span>Simulasi Animasi Bergerak</span>
+        </button>
+        <button onclick="switchTab(2)" id="tab-btn-2" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+          <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">3</span>
+          <span>Tantangan & Contoh Soal</span>
+        </button>
+        <button onclick="switchTab(3)" id="tab-btn-3" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+          <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs">4</span>
+          <span>Refleksi & Sertifikat</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== KONTEN UTAMA ==================== -->
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ---------------- TAB 0: TUJUAN & PETA MISI ---------------- -->
+    <section id="tab-panel-0" class="space-y-6">
+      <!-- Banner Cerita Drone Penjelajah -->
+      <div class="card-adventure rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-bold tracking-wide">
+            <span>MISI NAVIGASI KOORDINAT</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug">
+            Selamat Datang, Kapten Drone Penjelajah! 🚀
+          </h2>
+          <p class="text-blue-100 text-sm sm:text-base leading-relaxed">
+            Di lembah koordinat Kartesius, <strong>Drone Penjelajah</strong> melintasi jalur fungsi dasar <span class="font-mono-math font-bold text-white">y = f(x)</span>. Angin lintang dan perubahan ketinggian menggeser jalur lewat <strong>translasi</strong>, sementara medan cermin membalik arah terbang lewat <strong>refleksi</strong>. Kuasai polanya dan selesaikan misi!
+          </p>
+          <div class="pt-2">
+            <button onclick="switchTab(1); addXP(20, 'Membaca Misi Awal')" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-5 py-3 rounded-2xl shadow-lg transition transform hover:scale-105 cursor-pointer text-sm">
+              <span>Mulai Eksplorasi Animasi</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="hidden md:block absolute -right-10 -bottom-10 w-64 h-64 rounded-full bg-white/10"></div>
+        <div class="hidden md:block absolute right-16 top-6 w-24 h-24 rounded-full bg-amber-300/20"></div>
+      </div>
+
+      <!-- 3 Kartu Tujuan Pembelajaran -->
+      <div>
+        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm">🎯</span>
+          <span>Tujuan Pembelajaran</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="card-adventure rounded-3xl p-5 border-t-4 border-t-blue-500 hover:shadow-lg transition">
+            <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center font-extrabold text-xl mb-3">
+              01
+            </div>
+            <h4 class="font-extrabold text-base text-slate-900 mb-1.5">Konsep Transformasi Fungsi</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Memahami perubahan kedudukan dan orientasi grafik fungsi <span class="font-mono-math font-bold text-blue-700">y = f(x)</span> pada bidang Kartesius akibat pergeseran maupun pencerminan.
+            </p>
+          </div>
+
+          <div class="card-adventure rounded-3xl p-5 border-t-4 border-t-emerald-500 hover:shadow-lg transition">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-extrabold text-xl mb-3">
+              02
+            </div>
+            <h4 class="font-extrabold text-base text-slate-900 mb-1.5">Translasi Horizontal & Vertikal</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Menentukan persamaan bayangan hasil translasi <span class="font-mono-math font-bold text-emerald-700">T = (a, b)</span> menjadi <span class="font-mono-math font-bold text-emerald-700">y' = f(x - a) + b</span> melalui animasi gerak kurva.
+            </p>
+          </div>
+
+          <div class="card-adventure rounded-3xl p-5 border-t-4 border-t-purple-500 hover:shadow-lg transition">
+            <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center font-extrabold text-xl mb-3">
+              03
+            </div>
+            <h4 class="font-extrabold text-base text-slate-900 mb-1.5">Perbandingan Refleksi & Soal</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Membedakan translasi (menggeser posisi) dengan refleksi terhadap sumbu-X dan sumbu-Y (membalikkan arah) serta menyelesaikan tantangan soal.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Peta Konsep Cepat -->
+      <div class="card-adventure rounded-3xl p-6">
+        <h3 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm">📘</span>
+          <span>Peta Konsep Cepat: Translasi & Perbandingan Refleksi</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-blue-900">1. Translasi Fungsi T(a, b)</span>
+              <span class="font-mono-math text-xs font-bold bg-blue-600 text-white px-2.5 py-1 rounded-lg">y' = f(x - a) + b</span>
+            </div>
+            <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+              <li><strong>Geser Kanan (<span class="font-mono-math">a &gt; 0</span>):</strong> substitusi <span class="font-mono-math text-blue-700">x</span> dengan <span class="font-mono-math text-blue-700">(x - a)</span>.</li>
+              <li><strong>Geser Kiri (<span class="font-mono-math">a &lt; 0</span>):</strong> substitusi <span class="font-mono-math text-blue-700">x</span> dengan <span class="font-mono-math text-blue-700">(x + |a|)</span>.</li>
+              <li><strong>Geser Atas (<span class="font-mono-math">b &gt; 0</span>):</strong> tambahkan <span class="font-mono-math text-emerald-700">+ b</span> di luar fungsi.</li>
+              <li><strong>Geser Bawah (<span class="font-mono-math">b &lt; 0</span>):</strong> kurangkan <span class="font-mono-math text-emerald-700">- |b|</span> di luar fungsi.</li>
+            </ul>
+          </div>
+
+          <div class="bg-purple-50/80 border border-purple-200 rounded-2xl p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-purple-900">2. Perbandingan Refleksi (Cermin)</span>
+              <span class="font-mono-math text-xs font-bold bg-purple-600 text-white px-2.5 py-1 rounded-lg">Sumbu-X & Sumbu-Y</span>
+            </div>
+            <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+              <li><strong>Refleksi Sumbu-X:</strong> <span class="font-mono-math text-purple-700">y' = -f(x)</span>, titik <span class="font-mono-math">(x, y) → (x, -y)</span> (terbalik atas-bawah).</li>
+              <li><strong>Refleksi Sumbu-Y:</strong> <span class="font-mono-math text-purple-700">y' = f(-x)</span>, titik <span class="font-mono-math">(x, y) → (-x, y)</span> (terbalik kiri-kanan).</li>
+              <li><strong>Perbedaan utama:</strong> Translasi <em>menggeser</em> tanpa membalik bentuk, sedangkan refleksi <em>membalikkan</em> kurva melintasi garis cermin.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- TAB 1: SIMULASI ANIMASI BERGERAK ---------------- -->
+    <section id="tab-panel-1" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Panel Kontrol Kiri -->
+        <div class="lg:col-span-5 card-adventure rounded-3xl p-5 sm:p-6 space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Laboratorium Gerak</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Kendali Transformasi Fungsi</h2>
+            <p class="text-xs text-slate-500 mt-1">Pilih fungsi asal, atur mode atau geser nilai a dan b, lalu amati animasi kurva & drone.</p>
+          </div>
+
+          <!-- Pilihan Fungsi Asal -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wide text-slate-600">1. Pilih Fungsi Asal f(x)</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setBaseFunc('quad')" id="func-btn-quad" class="py-2.5 px-3 rounded-xl font-mono-math text-xs sm:text-sm font-bold bg-blue-600 text-white shadow transition cursor-pointer">
+                f(x) = x²
+              </button>
+              <button onclick="setBaseFunc('abs')" id="func-btn-abs" class="py-2.5 px-3 rounded-xl font-mono-math text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                f(x) = |x|
+              </button>
+              <button onclick="setBaseFunc('linear')" id="func-btn-linear" class="py-2.5 px-3 rounded-xl font-mono-math text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                f(x) = x
+              </button>
+            </div>
+          </div>
+
+          <!-- Pilihan Mode Transformasi -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wide text-slate-600">2. Mode Transformasi</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setTransformMode('translate')" id="mode-btn-translate" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow transition cursor-pointer">
+                Translasi T(a,b)
+              </button>
+              <button onclick="setTransformMode('reflectX')" id="mode-btn-reflectX" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                Refleksi Sb-X
+              </button>
+              <button onclick="setTransformMode('reflectY')" id="mode-btn-reflectY" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                Refleksi Sb-Y
+              </button>
+            </div>
+          </div>
+
+          <!-- Slider Translasi a dan b (-5 sampai +5) -->
+          <div id="translation-controls" class="space-y-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="slider-a" class="text-xs font-bold text-slate-700">
+                  Geser Horizontal (<span class="font-mono-math text-blue-600">a</span>)
+                </label>
+                <span id="val-a-badge" class="font-mono-math text-xs font-bold px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800">
+                  a = 3 (Kanan 3)
+                </span>
+              </div>
+              <input type="range" id="slider-a" min="-5" max="5" step="1" value="3" class="w-full" oninput="onSliderChange()" />
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono-math mt-1">
+                <span>-5 (Kiri)</span>
+                <span>0</span>
+                <span>+5 (Kanan)</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="slider-b" class="text-xs font-bold text-slate-700">
+                  Geser Vertikal (<span class="font-mono-math text-emerald-600">b</span>)
+                </label>
+                <span id="val-b-badge" class="font-mono-math text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800">
+                  b = 2 (Atas 2)
+                </span>
+              </div>
+              <input type="range" id="slider-b" min="-5" max="5" step="1" value="2" class="w-full slider-b" oninput="onSliderChange()" />
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono-math mt-1">
+                <span>-5 (Bawah)</span>
+                <span>0</span>
+                <span>+5 (Atas)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Informasi Mode Refleksi -->
+          <div id="reflection-info-box" class="hidden bg-purple-50 p-4 rounded-2xl border border-purple-200 text-xs text-purple-900 space-y-1.5">
+            <div class="font-extrabold text-sm flex items-center gap-1.5">
+              <span>🪞 Mode Perbandingan Refleksi Aktif</span>
+            </div>
+            <p id="reflection-desc" class="leading-relaxed">
+              Pencerminan terhadap Sumbu-X mengubah y = f(x) menjadi y' = -f(x) sehingga grafik terbalik secara vertikal.
+            </p>
+          </div>
+
+          <!-- Persamaan Bayangan Real-Time -->
+          <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2 shadow-inner">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>PERSAMAAN BAYANGAN REAL-TIME</span>
+              <span id="vector-badge" class="font-mono-math text-amber-400 font-bold">T = (3, 2)</span>
+            </div>
+            <div class="font-mono-math text-sm sm:text-base font-bold text-emerald-400 break-words" id="live-formula-general">
+              y' = f(x - 3) + 2
+            </div>
+            <div class="font-mono-math text-base sm:text-lg font-extrabold text-white border-t border-slate-700 pt-2" id="live-formula-specific">
+              y' = (x - 3)² + 2
+            </div>
+          </div>
+
+          <!-- Tombol Putar / Ulang / Reset Animasi -->
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="triggerShiftAnimation()" class="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold py-3 px-3.5 rounded-2xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-1.5 cursor-pointer text-xs sm:text-sm">
+              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+              </svg>
+              <span>Putar / Ulang Animasi</span>
+            </button>
+            <button onclick="toggleDronePatrol()" id="drone-toggle-btn" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold py-3 px-3.5 rounded-2xl transition cursor-pointer text-xs sm:text-sm">
+              Jeda Drone
+            </button>
+            <button onclick="resetSimulation()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-3.5 rounded-2xl transition cursor-pointer text-xs sm:text-sm">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel Kanvas Koordinat Kartesius Kanan -->
+        <div class="lg:col-span-7 card-adventure rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div class="flex flex-wrap items-center gap-4 text-xs font-bold">
+              <span class="flex items-center gap-1.5 text-slate-500">
+                <span class="w-4 h-1 bg-slate-400 inline-block border-b-2 border-dashed border-slate-500"></span>
+                Fungsi Asal f(x)
+              </span>
+              <span class="flex items-center gap-1.5 text-blue-700">
+                <span class="w-4 h-1.5 bg-blue-600 rounded-full inline-block"></span>
+                Bayangan Kurva
+              </span>
+              <span class="flex items-center gap-1.5 text-amber-600">
+                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block border border-slate-800"></span>
+                Vektor / Titik Acuan
+              </span>
+            </div>
+            <span id="anim-status-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">
+              Drone Aktif
+            </span>
+          </div>
+
+          <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[440px] rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-inner">
+            <canvas id="simCanvas"></canvas>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+            <span>💡 <strong>Amati:</strong> Panah jingga menunjukkan perpindahan titik acuan dan drone meluncur di jalur bayangan.</span>
+            <button onclick="switchTab(2)" class="text-blue-600 hover:text-blue-800 font-bold underline cursor-pointer">
+              Lanjut ke Tantangan Soal →
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ---------------- TAB 2: TANTANGAN & CONTOH SOAL ---------------- -->
+    <section id="tab-panel-2" class="hidden space-y-6">
+
+      <!-- Contoh Soal Kontekstual Drone Pengantar Paket -->
+      <div class="card-adventure rounded-3xl p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800">
+              Contoh Soal Kontekstual
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+              Jalur Drone Pengantar Paket
+            </h2>
+          </div>
+          <button onclick="previewExampleOnCanvas()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold px-4 py-2.5 rounded-2xl text-xs sm:text-sm transition cursor-pointer flex items-center gap-2">
+            <span>👁️ Simulasikan Contoh Ini di Kanvas</span>
+          </button>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-sm sm:text-base text-slate-700 leading-relaxed">
+          Sebuah drone pengantar paket terbang mengikuti lintasan dasar berbentuk parabola <span class="font-mono-math font-bold text-slate-900 bg-white px-2 py-0.5 rounded border">f(x) = x²</span>. Karena arus angin kencang dan penyesuaian ketinggian pos drop-off, lintasan drone mengalami translasi sejauh <strong>3 satuan ke kanan</strong> dan <strong>2 satuan ke atas</strong>. Tentukan persamaan lintasan baru drone tersebut!
+        </div>
+
+        <div>
+          <button onclick="toggleSolution()" id="toggle-sol-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-2xl text-xs sm:text-sm shadow transition cursor-pointer">
+            📖 Tampilkan Pembahasan Langkah demi Langkah
+          </button>
+
+          <div id="worked-solution-box" class="hidden mt-4 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5 space-y-3 text-sm text-slate-800">
+            <h4 class="font-extrabold text-emerald-900 text-base">Pembahasan Langkah demi Langkah:</h4>
+            <ol class="list-decimal list-inside space-y-2">
+              <li>
+                <strong>Fungsi asal:</strong> <span class="font-mono-math font-bold">f(x) = x²</span>.
+              </li>
+              <li>
+                <strong>Komponen translasi <span class="font-mono-math">T = (a, b)</span>:</strong>
+                <ul class="list-disc list-inside ml-5 mt-1 text-slate-700">
+                  <li>Bergeser <strong>3 satuan ke kanan</strong> → <span class="font-mono-math font-bold text-blue-700">a = +3</span>.</li>
+                  <li>Bergeser <strong>2 satuan ke atas</strong> → <span class="font-mono-math font-bold text-emerald-700">b = +2</span>.</li>
+                </ul>
+              </li>
+              <li>
+                <strong>Substitusikan ke rumus <span class="font-mono-math">y' = f(x - a) + b</span>:</strong>
+                <div class="font-mono-math bg-white p-3 rounded-xl border border-emerald-200 mt-1 text-slate-900 font-bold">
+                  y' = f(x - 3) + 2 = (x - 3)² + 2
+                </div>
+              </li>
+              <li>
+                <strong>Bentuk jabaran aljabar:</strong>
+                <div class="font-mono-math bg-white p-3 rounded-xl border border-emerald-200 mt-1 text-slate-900">
+                  y' = (x² - 6x + 9) + 2 = <strong>x² - 6x + 11</strong>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kuis & Tantangan Interaktif Multi-Soal -->
+      <div class="card-adventure rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">
+              Kuis Interaktif Multi-Soal
+            </span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-1.5">
+              Tantangan Translasi & Refleksi (3 Soal)
+            </h3>
+          </div>
+          <span id="quiz-score-badge" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700">
+            Soal Benar: 0 / 3
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+          <!-- Soal 1: Translasi Fungsi Nilai Mutlak -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-blue-700 uppercase">Soal 1 • Translasi</span>
+                <span class="text-xs font-bold text-amber-600">+15 XP</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+                Grafik <span class="font-mono-math font-bold">f(x) = |x|</span> digeser <strong>4 satuan ke kiri</strong> dan <strong>3 satuan ke bawah</strong>. Persamaan bayangannya adalah...
+              </p>
+              <div class="space-y-2" id="q1-options">
+                <button onclick="checkQuiz1('A', this)" class="w-full text-left p-2.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 font-mono-math text-xs font-bold transition cursor-pointer">
+                  A. y' = |x - 4| - 3
+                </button>
+                <button onclick="checkQuiz1('B', this)" class="w-full text-left p-2.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 font-mono-math text-xs font-bold transition cursor-pointer">
+                  B. y' = |x + 4| - 3
+                </button>
+                <button onclick="checkQuiz1('C', this)" class="w-full text-left p-2.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 font-mono-math text-xs font-bold transition cursor-pointer">
+                  C. y' = |x + 4| + 3
+                </button>
+                <button onclick="checkQuiz1('D', this)" class="w-full text-left p-2.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 font-mono-math text-xs font-bold transition cursor-pointer">
+                  D. y' = -|x + 4| - 3
+                </button>
+              </div>
+            </div>
+            <div id="q1-feedback" class="hidden text-xs p-3 rounded-xl font-semibold"></div>
+          </div>
+
+          <!-- Soal 2: Menentukan Vektor Translasi (a, b) -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-emerald-700 uppercase">Soal 2 • Vektor T(a,b)</span>
+                <span class="text-xs font-bold text-amber-600">+15 XP</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+                Fungsi <span class="font-mono-math font-bold">f(x) = x²</span> menjadi <span class="font-mono-math font-bold text-emerald-700">y' = (x + 2)² - 5</span>. Masukkan nilai <strong>a</strong> dan <strong>b</strong>!
+              </p>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <div>
+                  <label for="input-q2-a" class="block text-[11px] font-bold text-slate-600 mb-1">Nilai a (X):</label>
+                  <input type="number" id="input-q2-a" placeholder="-2" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 font-mono-math text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label for="input-q2-b" class="block text-[11px] font-bold text-slate-600 mb-1">Nilai b (Y):</label>
+                  <input type="number" id="input-q2-b" placeholder="-5" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 font-mono-math text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+
+              <button onclick="checkQuiz2()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs transition cursor-pointer">
+                Periksa Jawaban Soal 2
+              </button>
+            </div>
+            <div id="q2-feedback" class="hidden text-xs p-3 rounded-xl font-semibold"></div>
+          </div>
+
+          <!-- Soal 3: Refleksi terhadap Sumbu-X -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-purple-700 uppercase">Soal 3 • Refleksi</span>
+                <span class="text-xs font-bold text-amber-600">+15 XP</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+                Jika grafik <span class="font-mono-math font-bold">f(x) = x²</span> dicerminkan terhadap <strong>Sumbu-X</strong>, bagaimana persamaan bayangan dan arah bukaan kurvanya?
+              </p>
+              <div class="space-y-2" id="q3-options">
+                <button onclick="checkQuiz3('A', this)" class="w-full text-left p-2.5 rounded-xl bg-white hover:bg-purple-50 border border-slate-200 text-xs font-bold transition cursor-pointer">
+                  A. <span class="font-mono-math">y' = x²</span>, terbuka ke atas
+                </button>
+                <button onclick="checkQuiz3('B', this)" class="w-full text-left p-2.5 rounded-xl bg-white hover:bg-purple-50 border border-slate-200 text-xs font-bold transition cursor-pointer">
+                  B. <span class="font-mono-math">y' = -x²</span>, terbuka ke bawah
+                </button>
+                <button onclick="checkQuiz3('C', this)" class="w-full text-left p-2.5 rounded-xl bg-white hover:bg-purple-50 border border-slate-200 text-xs font-bold transition cursor-pointer">
+                  C. <span class="font-mono-math">y' = (-x)²</span>, geser ke kiri
+                </button>
+              </div>
+            </div>
+            <div id="q3-feedback" class="hidden text-xs p-3 rounded-xl font-semibold"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- TAB 3: REFLEKSI & SERTIFIKAT ---------------- -->
+    <section id="tab-panel-3" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Formulir Refleksi Siswa -->
+        <div class="lg:col-span-7 card-adventure rounded-3xl p-6 sm:p-8 space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-800">
+              Jurnal Refleksi Siswa
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+              Refleksi Pembelajaran & Sertifikat
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Isi namamu dan jawab pertanyaan refleksi berikut untuk memperbarui sertifikat penyelesaian misi.
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="student-name" class="block text-xs font-bold text-slate-700 mb-1">Nama Siswa / Navigator</label>
+              <input type="text" id="student-name" placeholder="Contoh: Naya Putri - XI MIPA 2" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            </div>
+
+            <div>
+              <label for="refl-1" class="block text-xs font-bold text-slate-700 mb-1">
+                1. Mengapa geser ke kanan <span class="font-mono-math">a</span> satuan ditulis <span class="font-mono-math">f(x - a)</span>? Jelaskan dengan bahasamu sendiri.
+              </label>
+              <textarea id="refl-1" rows="2" placeholder="Tuliskan pemahamanmu tentang tanda pada translasi horizontal..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+            </div>
+
+            <div>
+              <label for="refl-2" class="block text-xs font-bold text-slate-700 mb-1">
+                2. Apa perbedaan utama antara animasi <strong>translasi</strong> dan <strong>refleksi</strong> yang kamu amati?
+              </label>
+              <textarea id="refl-2" rows="2" placeholder="Ceritakan perbedaan pergeseran dan pencerminan kurva..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                3. Tingkat Pemahamanmu Hari Ini
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" onclick="selectMood('Sangat Paham', this)" class="mood-btn p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-purple-50 text-xs font-bold text-center cursor-pointer transition">
+                  🤩 Sangat Paham
+                </button>
+                <button type="button" onclick="selectMood('Cukup Paham', this)" class="mood-btn p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-purple-50 text-xs font-bold text-center cursor-pointer transition">
+                  🙂 Cukup Paham
+                </button>
+                <button type="button" onclick="selectMood('Perlu Latihan Lagi', this)" class="mood-btn p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-purple-50 text-xs font-bold text-center cursor-pointer transition">
+                  🤔 Perlu Latihan Lagi
+                </button>
+              </div>
+            </div>
+
+            <!-- Kotak Pesan Validasi (Pengganti alert) -->
+            <div id="refl-message" class="hidden text-xs font-bold p-3 rounded-xl"></div>
+
+            <button onclick="saveReflectionAndCertificate()" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-extrabold py-3.5 px-5 rounded-2xl shadow-lg transition cursor-pointer text-sm">
+              🏅 Simpan Refleksi & Perbarui Sertifikat
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Sertifikat Penyelesaian Misi -->
+        <div class="lg:col-span-5 space-y-3">
+          <div id="certificate-card" class="rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-amber-50 via-white to-blue-50 border-2 border-amber-300 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-amber-200 pb-3">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-widest text-amber-700">Sertifikat Penyelesaian Misi</div>
+                <div class="text-base font-extrabold text-slate-900">Navigator Transformasi Fungsi</div>
+              </div>
+              <div class="w-11 h-11 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center font-extrabold text-xl shadow">
+                🏆
+              </div>
+            </div>
+
+            <div class="space-y-1 text-center py-2">
+              <p class="text-xs text-slate-500">Diberikan kepada:</p>
+              <h3 id="cert-name" class="text-xl sm:text-2xl font-extrabold text-blue-700 underline decoration-amber-400 decoration-2 underline-offset-4">
+                Kapten Petualang
+              </h3>
+              <p class="text-xs text-slate-600 pt-1">
+                Atas partisipasi dalam eksplorasi animasi <strong>Translasi & Refleksi Fungsi</strong> dengan capaian:
+              </p>
+              <div class="inline-block mt-2 px-4 py-1.5 rounded-full bg-slate-900 text-amber-400 font-mono-math text-sm font-extrabold" id="cert-xp">
+                0 / 100 XP
+              </div>
+            </div>
+
+            <div class="bg-white/90 rounded-2xl p-3.5 border border-slate-200 text-xs space-y-1.5 text-slate-700">
+              <div><strong>Pemahaman:</strong> <span id="cert-mood" class="text-purple-700 font-semibold">Belum dipilih</span></div>
+              <div><strong>Ringkasan Refleksi:</strong> <span id="cert-summary" class="italic text-slate-600">Lengkapi formulir di samping untuk menampilkan ringkasan refleksi.</span></div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1 text-[11px] text-slate-400">
+              <span id="cert-date">Gim Edukasi Matematika Kelas XI</span>
+              <span class="font-bold text-amber-700">TERVERIFIKASI</span>
+            </div>
+          </div>
+
+          <!-- Tombol Cetak / Simpan PDF & Salin Ringkasan -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-3.5 rounded-2xl text-xs transition cursor-pointer">
+              🖨️ Cetak / Simpan PDF
+            </button>
+            <button onclick="copyCertificateSummary()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-3.5 rounded-2xl text-xs transition cursor-pointer">
+              📋 Salin Ringkasan
+            </button>
+          </div>
+
+          <div id="copy-toast" class="hidden text-center text-xs font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 py-2 px-4 rounded-xl">
+            Ringkasan sertifikat & refleksi berhasil disalin!
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== LOGIKA APLIKASI & ANIMASI KANVAS ==================== -->
+  <script>
+    // Status utama aplikasi
+    const state = {
+      activeTab: 0,
+      xp: 0,
+      xpMilestones: new Set(),
+      baseFunc: 'quad',          // 'quad' | 'abs' | 'linear'
+      transformMode: 'translate',  // 'translate' | 'reflectX' | 'reflectY'
+      a: 3,
+      b: 2,
+      morphProgress: 1,          // 0 = posisi awal, 1 = posisi bayangan penuh
+      isMorphing: false,
+      morphStartTime: 0,
+      morphDuration: 1200,
+      droneParam: -3.2,
+      droneDir: 1,
+      droneRunning: true,
+      lastFrameTime: 0,
+      q1Solved: false,
+      q2Solved: false,
+      q3Solved: false,
+      selectedMood: ''
+    };
+
+    // Menambahkan poin XP sekali per pencapaian (maksimal 100 XP)
+    function addXP(amount, milestoneKey) {
+      if (state.xpMilestones.has(milestoneKey)) return;
+      state.xpMilestones.add(milestoneKey);
+      state.xp = Math.min(100, state.xp + amount);
+      document.getElementById('xp-display').textContent = `${state.xp} / 100 XP`;
+      document.getElementById('cert-xp').textContent = `${state.xp} / 100 XP`;
+    }
+
+    // Perpindahan 4 tab utama
+    function switchTab(index) {
+      state.activeTab = index;
+      for (let i = 0; i < 4; i++) {
+        const panel = document.getElementById(`tab-panel-${i}`);
+        const btn = document.getElementById(`tab-btn-${i}`);
+        if (i === index) {
+          panel.classList.remove('hidden');
+          btn.className = 'tab-btn-active flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer';
+        }
+      }
+
+      if (index === 1) {
+        addXP(15, 'Membuka Simulasi Animasi');
+        setTimeout(() => {
+          resizeCanvas();
+          triggerShiftAnimation();
+        }, 40);
+      }
+    }
+
+    // Mengubah fungsi dasar f(x)
+    function setBaseFunc(fn) {
+      state.baseFunc = fn;
+      ['quad', 'abs', 'linear'].forEach((key) => {
+        const btn = document.getElementById(`func-btn-${key}`);
+        if (key === fn) {
+          btn.className = 'py-2.5 px-3 rounded-xl font-mono-math text-xs sm:text-sm font-bold bg-blue-600 text-white shadow transition cursor-pointer';
+        } else {
+          btn.className = 'py-2.5 px-3 rounded-xl font-mono-math text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer';
+        }
+      });
+      updateFormulaUI();
+      triggerShiftAnimation();
+    }
+
+    // Mengubah mode transformasi (Translasi, Refleksi Sumbu-X, Refleksi Sumbu-Y)
+    function setTransformMode(mode) {
+      state.transformMode = mode;
+      ['translate', 'reflectX', 'reflectY'].forEach((key) => {
+        const btn = document.getElementById(`mode-btn-${key}`);
+        if (key === mode) {
+          const activeBg = key === 'translate' ? 'bg-emerald-600' : 'bg-purple-600';
+          btn.className = `py-2 px-2.5 rounded-xl text-xs font-bold ${activeBg} text-white shadow transition cursor-pointer`;
+        } else {
+          btn.className = 'py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer';
+        }
+      });
+
+      const transBox = document.getElementById('translation-controls');
+      const reflBox = document.getElementById('reflection-info-box');
+      const reflDesc = document.getElementById('reflection-desc');
+
+      if (mode === 'translate') {
+        transBox.classList.remove('hidden');
+        reflBox.classList.add('hidden');
+      } else {
+        transBox.classList.add('hidden');
+        reflBox.classList.remove('hidden');
+        reflDesc.textContent = mode === 'reflectX'
+          ? 'Refleksi terhadap Sumbu-X mengubah y = f(x) menjadi y\' = -f(x), memetakan (x, y) ke (x, -y) sehingga kurva terbalik atas-bawah.'
+          : 'Refleksi terhadap Sumbu-Y mengubah y = f(x) menjadi y\' = f(-x), memetakan (x, y) ke (-x, y) sehingga kurva terbalik kiri-kanan.';
+      }
+
+      updateFormulaUI();
+      triggerShiftAnimation();
+    }
+
+    // Respons perubahan slider a dan b
+    function onSliderChange() {
+      state.a = parseInt(document.getElementById('slider-a').value, 10);
+      state.b = parseInt(document.getElementById('slider-b').value, 10);
+      state.morphProgress = 1;
+      state.isMorphing = false;
+      updateFormulaUI();
+    }
+
+    // Memutar / mengulang animasi pergeseran atau pencerminan
+    function triggerShiftAnimation() {
+      state.morphProgress = 0;
+      state.isMorphing = true;
+      state.morphStartTime = performance.now();
+      addXP(10, 'Memutar Animasi Transformasi');
+    }
+
+    // Menjeda / melanjutkan pergerakan drone
+    function toggleDronePatrol() {
+      state.droneRunning = !state.droneRunning;
+      const btn = document.getElementById('drone-toggle-btn');
+      const pill = document.getElementById('anim-status-pill');
+      if (state.droneRunning) {
+        btn.textContent = 'Jeda Drone';
+        pill.textContent = 'Drone Aktif';
+        pill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+      } else {
+        btn.textContent = 'Lanjut Drone';
+        pill.textContent = 'Drone Dijeda';
+        pill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+      }
+    }
+
+    // Reset simulasi ke kondisi awal
+    function resetSimulation() {
+      state.a = 0;
+      state.b = 0;
+      document.getElementById('slider-a').value = 0;
+      document.getElementById('slider-b').value = 0;
+      setBaseFunc('quad');
+      setTransformMode('translate');
+    }
+
+    // Memperbarui teks persamaan bayangan secara real-time
+    function updateFormulaUI() {
+      const a = state.a;
+      const b = state.b;
+
+      const labelA = a > 0 ? `Kanan ${a}` : (a < 0 ? `Kiri ${Math.abs(a)}` : 'Diam');
+      const labelB = b > 0 ? `Atas ${b}` : (b < 0 ? `Bawah ${Math.abs(b)}` : 'Diam');
+      document.getElementById('val-a-badge').textContent = `a = ${a} (${labelA})`;
+      document.getElementById('val-b-badge').textContent = `b = ${b} (${labelB})`;
+
+      const vecBadge = document.getElementById('vector-badge');
+      const genEl = document.getElementById('live-formula-general');
+      const specEl = document.getElementById('live-formula-specific');
+
+      if (state.transformMode === 'translate') {
+        vecBadge.textContent = `T = (${a}, ${b})`;
+        const innerX = a === 0 ? 'x' : (a > 0 ? `(x - ${a})` : `(x + ${Math.abs(a)})`);
+        const outerB = b === 0 ? '' : (b > 0 ? ` + ${b}` : ` - ${Math.abs(b)}`);
+        genEl.textContent = `y' = f${a === 0 ? '(x)' : innerX}${outerB}`;
+
+        if (state.baseFunc === 'quad') {
+          specEl.textContent = `y' = ${innerX}²${outerB}`;
+        } else if (state.baseFunc === 'abs') {
+          const absPart = a === 0 ? '|x|' : (a > 0 ? `|x - ${a}|` : `|x + ${Math.abs(a)}|`);
+          specEl.textContent = `y' = ${absPart}${outerB}`;
+        } else {
+          specEl.textContent = `y' = ${innerX}${outerB}`;
+        }
+      } else if (state.transformMode === 'reflectX') {
+        vecBadge.textContent = 'Cermin Sumbu-X';
+        genEl.textContent = `y' = -f(x)`;
+        if (state.baseFunc === 'quad') specEl.textContent = `y' = -x²`;
+        else if (state.baseFunc === 'abs') specEl.textContent = `y' = -|x|`;
+        else specEl.textContent = `y' = -x`;
+      } else {
+        vecBadge.textContent = 'Cermin Sumbu-Y';
+        genEl.textContent = `y' = f(-x)`;
+        if (state.baseFunc === 'quad') specEl.textContent = `y' = (-x)² = x²`;
+        else if (state.baseFunc === 'abs') specEl.textContent = `y' = |-x| = |x|`;
+        else specEl.textContent = `y' = -x`;
+      }
+    }
+
+    // ==================== ENGINE KANVAS KARTESIUS & ANIMASI ====================
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function evalBase(x) {
+      if (state.baseFunc === 'quad') return x * x;
+      if (state.baseFunc === 'abs') return Math.abs(x);
+      return x;
+    }
+
+    // Menghitung koordinat titik pada progres animasi p in [0, 1]
+    function transformPoint(x, p) {
+      const y0 = evalBase(x);
+      if (state.transformMode === 'translate') {
+        return { x: x + p * state.a, y: y0 + p * state.b };
+      } else if (state.transformMode === 'reflectX') {
+        return { x: x, y: y0 * (1 - 2 * p) };
+      } else {
+        return { x: x * (1 - 2 * p), y: y0 };
+      }
+    }
+
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.activeTab === 1) resizeCanvas();
+    });
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function drawArrow(ctx, fromX, fromY, toX, toY, color, width = 2.4) {
+      const dx = toX - fromX;
+      const dy = toY - fromY;
+      const len = Math.hypot(dx, dy);
+      if (len < 4) return;
+      const angle = Math.atan2(dy, dx);
+      const headLen = 9;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDrone(ctx, px, py, color) {
+      ctx.save();
+      ctx.translate(px, py);
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(37, 99, 235, 0.15)';
+      ctx.fill();
+
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-9, -4);
+      ctx.lineTo(9, 4);
+      ctx.moveTo(9, -4);
+      ctx.lineTo(-9, 4);
+      ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8';
+      [[-9, -4], [9, -4], [-9, 4], [9, 4]].forEach(([rx, ry]) => {
+        ctx.beginPath();
+        ctx.ellipse(rx, ry - 2, 4.5, 1.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function renderLoop(timestamp) {
+      if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - state.lastFrameTime) / 1000);
+      state.lastFrameTime = timestamp;
+
+      if (state.isMorphing) {
+        const elapsed = timestamp - state.morphStartTime;
+        const rawT = Math.min(1, elapsed / state.morphDuration);
+        state.morphProgress = easeInOutCubic(rawT);
+        if (rawT >= 1) state.isMorphing = false;
+      }
+
+      if (state.droneRunning) {
+        state.droneParam += state.droneDir * dt * 2.0;
+        if (state.droneParam > 3.0) {
+          state.droneParam = 3.0;
+          state.droneDir = -1;
+        } else if (state.droneParam < -3.0) {
+          state.droneParam = -3.0;
+          state.droneDir = 1;
+        }
+      }
+
+      if (state.activeTab === 1 && canvas.width > 0 && canvas.height > 0) {
+        const wrapper = document.getElementById('canvas-wrapper');
+        const W = wrapper.clientWidth;
+        const H = wrapper.clientHeight;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const scale = Math.max(22, Math.min(W, H) / 14);
+        const originX = W / 2;
+        const originY = H / 2 + 16;
+
+        const toScreenX = (mx) => originX + mx * scale;
+        const toScreenY = (my) => originY - my * scale;
+
+        // Grid & Sumbu Kartesius
+        const maxGridX = Math.ceil(W / (2 * scale)) + 1;
+        const maxGridY = Math.ceil(H / (2 * scale)) + 1;
+
+        for (let gx = -maxGridX; gx <= maxGridX; gx++) {
+          const sx = toScreenX(gx);
+          ctx.strokeStyle = gx === 0 ? '#64748b' : '#f1f5f9';
+          ctx.lineWidth = gx === 0 ? 2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, H);
+          ctx.stroke();
+
+          if (gx !== 0 && gx % 2 === 0) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.fillText(gx, sx - 6, originY + 14);
+          }
+        }
+
+        for (let gy = -maxGridY; gy <= maxGridY; gy++) {
+          const sy = toScreenY(gy);
+          ctx.strokeStyle = gy === 0 ? '#64748b' : '#f1f5f9';
+          ctx.lineWidth = gy === 0 ? 2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(0, sy);
+          ctx.lineTo(W, sy);
+          ctx.stroke();
+
+          if (gy !== 0 && gy % 2 === 0) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.fillText(gy, originX + 6, sy + 3);
+          }
+        }
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('X', W - 18, originY - 8);
+        ctx.fillText('Y', originX + 10, 16);
+
+        // Garis cermin pada mode refleksi
+        if (state.transformMode === 'reflectX') {
+          ctx.save();
+          ctx.strokeStyle = '#9333ea';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.moveTo(0, originY);
+          ctx.lineTo(W, originY);
+          ctx.stroke();
+          ctx.restore();
+        } else if (state.transformMode === 'reflectY') {
+          ctx.save();
+          ctx.strokeStyle = '#9333ea';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.moveTo(originX, 0);
+          ctx.lineTo(originX, H);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Kurva fungsi asal f(x) (putus-putus)
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        let startedOrig = false;
+        for (let x = -8; x <= 8; x += 0.08) {
+          const sx = toScreenX(x);
+          const sy = toScreenY(evalBase(x));
+          if (sy < -120 || sy > H + 120) {
+            startedOrig = false;
+            continue;
+          }
+          if (!startedOrig) {
+            ctx.moveTo(sx, sy);
+            startedOrig = true;
+          } else {
+            ctx.lineTo(sx, sy);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Kurva bayangan hasil transformasi
+        const p = state.morphProgress;
+        const curveColor = state.transformMode === 'translate' ? '#2563eb' : '#9333ea';
+        ctx.save();
+        ctx.strokeStyle = curveColor;
+        ctx.lineWidth = 3.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        let startedTrans = false;
+        for (let x = -8; x <= 8; x += 0.08) {
+          const pt = transformPoint(x, p);
+          const sx = toScreenX(pt.x);
+          const sy = toScreenY(pt.y);
+          if (sy < -120 || sy > H + 120) {
+            startedTrans = false;
+            continue;
+          }
+          if (!startedTrans) {
+            ctx.moveTo(sx, sy);
+            startedTrans = true;
+          } else {
+            ctx.lineTo(sx, sy);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Titik acuan & panah vektor
+        const refX = state.baseFunc === 'linear' ? 1 : 0;
+        const refY = evalBase(refX);
+        const refTransformed = transformPoint(refX, p);
+
+        const sRefX = toScreenX(refX);
+        const sRefY = toScreenY(refY);
+        const sTransX = toScreenX(refTransformed.x);
+        const sTransY = toScreenY(refTransformed.y);
+
+        ctx.beginPath();
+        ctx.arc(sRefX, sRefY, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#64748b';
+        ctx.fill();
+
+        if (state.transformMode === 'translate' && (state.a !== 0 || state.b !== 0)) {
+          if (state.a !== 0) drawArrow(ctx, sRefX, sRefY, sTransX, sRefY, '#0284c7', 2);
+          if (state.b !== 0) drawArrow(ctx, sTransX, sRefY, sTransX, sTransY, '#059669', 2);
+          drawArrow(ctx, sRefX, sRefY, sTransX, sTransY, '#f59e0b', 2.8);
+        } else if (state.transformMode !== 'translate') {
+          const sampleX = 1.5;
+          const sp0 = { x: sampleX, y: evalBase(sampleX) };
+          const sp1 = transformPoint(sampleX, p);
+          drawArrow(ctx, toScreenX(sp0.x), toScreenY(sp0.y), toScreenX(sp1.x), toScreenY(sp1.y), '#a855f7', 2.2);
+        }
+
+        ctx.beginPath();
+        ctx.arc(sTransX, sTransY, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillText(`(${refTransformed.x.toFixed(1)}, ${refTransformed.y.toFixed(1)})`, sTransX + 9, sTransY - 8);
+
+        // Drone bergerak di sepanjang kurva bayangan
+        const dronePt = transformPoint(state.droneParam, p);
+        drawDrone(ctx, toScreenX(dronePt.x), toScreenY(dronePt.y), curveColor);
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // ==================== CONTOH SOAL & KUIS MULTI-SOAL ====================
+    function toggleSolution() {
+      const box = document.getElementById('worked-solution-box');
+      const btn = document.getElementById('toggle-sol-btn');
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        btn.textContent = '🔼 Sembunyikan Pembahasan';
+        addXP(10, 'Membuka Pembahasan Contoh Soal');
+      } else {
+        box.classList.add('hidden');
+        btn.textContent = '📖 Tampilkan Pembahasan Langkah demi Langkah';
+      }
+    }
+
+    function previewExampleOnCanvas() {
+      state.a = 3;
+      state.b = 2;
+      document.getElementById('slider-a').value = 3;
+      document.getElementById('slider-b').value = 2;
+      setBaseFunc('quad');
+      setTransformMode('translate');
+      switchTab(1);
+    }
+
+    function updateQuizScoreUI() {
+      const total = (state.q1Solved ? 1 : 0) + (state.q2Solved ? 1 : 0) + (state.q3Solved ? 1 : 0);
+      document.getElementById('quiz-score-badge').textContent = `Soal Benar: ${total} / 3`;
+    }
+
+    function checkQuiz1(choice, btnEl) {
+      const fb = document.getElementById('q1-feedback');
+      fb.classList.remove('hidden');
+      if (choice === 'B') {
+        fb.className = 'text-xs p-3 rounded-xl font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        fb.textContent = '🎉 Benar! Geser 4 ke kiri (a = -4) memberi (x + 4) dan geser 3 ke bawah (b = -3) memberi -3.';
+        btnEl.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-50');
+        if (!state.q1Solved) {
+          state.q1Solved = true;
+          addXP(15, 'Menjawab Soal 1');
+          updateQuizScoreUI();
+        }
+      } else {
+        fb.className = 'text-xs p-3 rounded-xl font-semibold bg-rose-100 text-rose-900 border border-rose-300';
+        fb.textContent = '❌ Kurang tepat. Geser ke kiri berarti a negatif sehingga x - (-4) = x + 4.';
+      }
+    }
+
+    function checkQuiz2() {
+      const aVal = parseInt(document.getElementById('input-q2-a').value, 10);
+      const bVal = parseInt(document.getElementById('input-q2-b').value, 10);
+      const fb = document.getElementById('q2-feedback');
+      fb.classList.remove('hidden');
+
+      if (aVal === -2 && bVal === -5) {
+        fb.className = 'text-xs p-3 rounded-xl font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        fb.textContent = '🎉 Tepat! (x + 2)² = (x - (-2))² → a = -2, dan -5 di luar → b = -5.';
+        if (!state.q2Solved) {
+          state.q2Solved = true;
+          addXP(15, 'Menjawab Soal 2');
+          updateQuizScoreUI();
+        }
+      } else {
+        fb.className = 'text-xs p-3 rounded-xl font-semibold bg-rose-100 text-rose-900 border border-rose-300';
+        fb.textContent = '❌ Coba cek lagi: (x + 2)² artinya a = -2 dan -5 artinya b = -5.';
+      }
+    }
+
+    function checkQuiz3(choice, btnEl) {
+      const fb = document.getElementById('q3-feedback');
+      fb.classList.remove('hidden');
+      if (choice === 'B') {
+        fb.className = 'text-xs p-3 rounded-xl font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        fb.textContent = '🎉 Tepat! Refleksi terhadap sumbu-X mengubah y menjadi -y sehingga y\' = -x² dan terbuka ke bawah.';
+        btnEl.classList.add('ring-2', 'ring-purple-500', 'bg-purple-50');
+        if (!state.q3Solved) {
+          state.q3Solved = true;
+          addXP(15, 'Menjawab Soal 3');
+          updateQuizScoreUI();
+        }
+      } else {
+        fb.className = 'text-xs p-3 rounded-xl font-semibold bg-rose-100 text-rose-900 border border-rose-300';
+        fb.textContent = '❌ Kurang tepat. Pencerminan terhadap sumbu-X membalik tanda y menjadi negatif.';
+      }
+    }
+
+    // ==================== REFLEKSI & SERTIFIKAT ====================
+    function selectMood(moodText, btnEl) {
+      state.selectedMood = moodText;
+      document.querySelectorAll('.mood-btn').forEach((b) => {
+        b.classList.remove('bg-purple-600', 'text-white', 'border-purple-600');
+        b.classList.add('bg-slate-50', 'text-slate-800', 'border-slate-200');
+      });
+      btnEl.classList.remove('bg-slate-50', 'text-slate-800', 'border-slate-200');
+      btnEl.classList.add('bg-purple-600', 'text-white', 'border-purple-600');
+    }
+
+    function saveReflectionAndCertificate() {
+      const name = document.getElementById('student-name').value.trim();
+      const r1 = document.getElementById('refl-1').value.trim();
+      const r2 = document.getElementById('refl-2').value.trim();
+      const msgEl = document.getElementById('refl-message');
+      msgEl.classList.remove('hidden');
+
+      if (!name || !r1 || !r2) {
+        msgEl.className = 'text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl';
+        msgEl.textContent = 'Silakan isi nama serta kedua jawaban refleksi terlebih dahulu.';
+        return;
+      }
+
+      addXP(15, 'Menyimpan Refleksi Siswa');
+      msgEl.className = 'text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 p-3 rounded-xl';
+      msgEl.textContent = '✅ Refleksi tersimpan dan sertifikat berhasil diperbarui!';
+
+      document.getElementById('cert-name').textContent = name;
+      document.getElementById('cert-mood').textContent = state.selectedMood || 'Telah Menyelesaikan Refleksi';
+      document.getElementById('cert-summary').textContent = `"${r1}" — "${r2}"`;
+      document.getElementById('cert-xp').textContent = `${state.xp} / 100 XP`;
+      document.getElementById('cert-date').textContent = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function copyCertificateSummary() {
+      const name = document.getElementById('cert-name').textContent;
+      const xp = document.getElementById('cert-xp').textContent;
+      const mood = document.getElementById('cert-mood').textContent;
+      const summary = document.getElementById('cert-summary').textContent;
+      const text = `Sertifikat Navigator Transformasi Fungsi\nNama: ${name}\nCapaian: ${xp}\nPemahaman: ${mood}\nRefleksi: ${summary}`;
+
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+
+      const toast = document.getElementById('copy-toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2500);
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.onload = function () {
+      updateFormulaUI();
+      resizeCanvas();
+      requestAnimationFrame(renderLoop);
+    };
+  </script>
+</body>
+</html>
